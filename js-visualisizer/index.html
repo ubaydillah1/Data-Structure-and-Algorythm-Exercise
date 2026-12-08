@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JS Visualizer (Loupe Inspired) - Universal DSA & Call Stack Visualizer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Header Toolbar (Loupe Inspired) -->
+  <header>
+    <div class="brand">
+      <div class="logo-badge">JS</div>
+      <span>Loupe Visualizer</span>
+    </div>
+
+    <!-- Algorithm Preset Selector -->
+    <div class="preset-selector">
+      <label for="presetSelect">Algoritma:</label>
+      <select class="preset-select" id="presetSelect">
+        <option value="hanoi">Tower of Hanoi (Rekursi)</option>
+        <option value="mergeSort">Merge Sort (Divide & Conquer)</option>
+        <option value="bubbleSort">Bubble Sort (Iteratif)</option>
+        <option value="fibonacci">Fibonacci (Tree Recursion)</option>
+        <option value="factorial">Factorial (Linear Recursion)</option>
+        <option value="binarySearch">Binary Search</option>
+      </select>
+    </div>
+
+    <!-- Player Controls -->
+    <div class="controls-toolbar">
+      <button class="btn btn-primary" id="btnPrev" title="Langkah Sebelumnya (Panah Kiri)">⏮ Prev</button>
+      <button class="btn btn-primary" id="btnPlayPause" title="Mulai / Pause Otomatis (Spasi)">▶ Play</button>
+      <button class="btn btn-primary" id="btnNext" title="Langkah Berikutnya (Panah Kanan)">Next ⏭</button>
+      <button class="btn" id="btnReset" title="Ulangi dari Awal">🔄 Reset</button>
+
+      <div class="speed-control">
+        <span>Speed</span>
+        <input type="range" id="speedSlider" min="400" max="2400" value="1300" step="100">
+      </div>
+      <button class="btn" id="btnToggleSidebar" title="Tampilkan / Sembunyikan Call Stack & Console">📚 Stack & Console</button>
+    </div>
+  </header>
+
+  <!-- Workspace Flex Layout -->
+  <div class="workspace" id="workspace">
+
+    <!-- Left: Code Panel (Editable & Step Highlighting) -->
+    <div class="code-panel" id="codePanel">
+      <div class="code-header-bar">
+        <span>📄 Source Code</span>
+        <div class="code-header-tools">
+          <button class="btn" style="padding: 3px 8px; font-size: 0.75rem;" id="btnToggleEdit">✏️ Edit Code</button>
+          <button class="btn btn-run" style="padding: 3px 10px; font-size: 0.75rem;" id="btnRunCode" title="Ctrl + Enter">▶ Run & Trace</button>
+        </div>
+      </div>
+
+      <!-- Line-by-line Viewer with Active Highlighting -->
+      <div class="code-container" id="codeViewer">
+        <!-- Lines dynamically injected by app.js -->
+      </div>
+
+      <!-- Live Editable Code Textarea -->
+      <textarea class="code-editor-area" id="codeEditorArea" placeholder="Ketik atau paste kode JavaScript apa pun di sini..."></textarea>
+    </div>
+
+    <!-- Draggable Split Resizer -->
+    <div class="panel-resizer" id="panelResizer" title="Geser untuk atur lebar panel"></div>
+
+    <!-- Middle: Visual Stage & Human Explanations -->
+    <div class="vis-panel">
+      
+      <!-- Visual Animation Card (Indented Call Tree / Data Visual) -->
+      <div class="stage-card">
+        <div class="stage-title-bar">
+          <span id="stageTitle">INDENTED EXECUTION TREE</span>
+          <div class="stage-tabs">
+            <button class="stage-tab active" id="tabTree" title="Lihat pohon pemanggilan fungsi berindentasi">🌳 Call Tree</button>
+            <button class="stage-tab" id="tabData" title="Lihat visualisasi data (Tiang Hanoi / Array)">📊 Data Visual</button>
+          </div>
+        </div>
+        <div class="vis-dynamic-container" id="visDynamicContainer">
+          <!-- Dynamic Visual Content Injected Here -->
+        </div>
+      </div>
+
+      <!-- Narrative & Variable Scope Panel -->
+      <div class="narrative-panel">
+        <div class="narrative-badge">
+          <span>💡 Apa yang terjadi di langkah ini?</span>
+        </div>
+        <div class="narrative-text" id="explanationText">
+          Memuat visualisasi...
+        </div>
+
+        <div style="margin-top: 4px;">
+          <span style="font-size: 0.7rem; text-transform: uppercase; font-weight: 700; color: #64748b; letter-spacing: 0.5px;">Variabel Scope Aktif:</span>
+          <div class="vars-chip-group" id="scopeVars">
+            <!-- Variable chips injected here -->
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Right: Call Stack (Loupe Style) & Console (Collapsible) -->
+    <div class="sidebar-panel hidden" id="sidebarPanel">
+
+      <!-- Call Stack Container -->
+      <div class="sidebar-section call-stack">
+        <div class="section-title">
+          <span>Call Stack</span>
+          <span id="stackDepthBadge" style="font-size: 0.72rem; color: #38bdf8;">0 frames</span>
+        </div>
+        <div class="stack-container" id="callStackBox">
+          <!-- Stack frames stacked from bottom to top -->
+        </div>
+      </div>
+
+      <!-- Console Output Box -->
+      <div class="sidebar-section console-box">
+        <div class="section-title">
+          <span>Console Output</span>
+          <button class="btn" style="padding: 2px 8px; font-size: 0.7rem; background: #22232f; color: #94a3b8;" id="btnClearConsole">Clear</button>
+        </div>
+        <div class="console-logs" id="consoleLogsBox">
+          <!-- Logs appear here in real-time -->
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Bottom Timeline & Scrubber -->
+  <div class="footer-timeline">
+    <div class="step-counter" id="stepCounterBadge">Step 0 / 0</div>
+    <input type="range" class="scrubber-slider" id="scrubberSlider" min="0" max="0" value="0">
+    <div class="key-hints">
+      <span><span class="key-badge">➔</span> Next</span>
+      <span><span class="key-badge">⬅</span> Prev</span>
+      <span><span class="key-badge">Space</span> Play/Pause</span>
+      <span><span class="key-badge">Ctrl+Enter</span> Run</span>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
